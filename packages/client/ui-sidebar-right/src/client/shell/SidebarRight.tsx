@@ -22,7 +22,7 @@ import { dockLabels } from '../labels.ts'
 import type { SidebarRightFlash, SidebarRightOpenTabOptions } from '../service.ts'
 import type { SidebarRightTabDefinition } from '../tab-registry.ts'
 import type { createSidebarRightStore, SurfaceState } from '../stores.ts'
-import { canCloseTab } from '../stores.ts'
+import { canCloseTab, maxDockPanes } from '../stores.ts'
 import type { TabOccurrence } from '../tab-domain.ts'
 import type { SidebarRightTabNavigation } from '../contract/slots.ts'
 import type { TabHookContext } from '../tab-info.ts'
@@ -349,13 +349,18 @@ function SidebarPanel(panel: PanelProps & { width: number; panelRef: RefObject<H
       <div className={css.panelBody}>
         <DockLayout
           state={surface.layout}
-          canSplit={canSplit(surface.layout) && dockPaneIds(surface.layout).length < 2}
+          canSplit={canSplit(surface.layout) && dockPaneIds(surface.layout).length < maxDockPanes(surface.layout)}
           dropZones="horizontal"
           minPaneFraction={0.2}
           canAddTab={canAddTab}
           canCloseTab={canDockCloseTab}
           intents={{ ...intentsFor(sessionId, actions, openTab, panel.closeTab, panel.splitPane), dropOutside: panel.dropOutside }}
-          labels={dockLabels(t, panel.shortcuts.find(entry => entry.id === 'pane.split'), panel.shortcuts.find(entry => entry.id === 'page.close'))}
+          labels={dockLabels(
+            t,
+            panel.shortcuts.find(entry => entry.id === 'pane.split'),
+            panel.shortcuts.find(entry => entry.id === 'page.close'),
+            surface.layout.mode === 'fullscreen',
+          )}
           renderTab={bodiesFor(panel)}
           renderTabTitle={titlesFor(panel)}
           active={panel.active}

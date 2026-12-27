@@ -75,6 +75,8 @@ export interface SwarmPaneInjected {
   readonly loadScreenshot: (screenshotId: string) => Promise<SwarmScreenshotPayload>
   /** Open a worker's live Conversation in a right-sidebar split pane. */
   readonly inspectWorker: (workerSessionId: SessionId, parentSessionId?: SessionId) => void
+  /** Toggle fullscreen (expanded up to 4 panes) presentation on the right sidebar. */
+  readonly toggleFullscreen: () => void
 }
 
 /** Lightweight injected face for chat strips, header buttons, command rows, and tool cards. */

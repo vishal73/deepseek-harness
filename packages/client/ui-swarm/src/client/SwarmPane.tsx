@@ -57,6 +57,7 @@ export function SwarmPane({
   toggleAutoMonitor,
   loadScreenshot,
   inspectWorker,
+  toggleFullscreen,
   t,
 }: SwarmPaneProps) {
   const tabInfo = useTabInfo()
@@ -191,6 +192,7 @@ export function SwarmPane({
   }
 
   const workingCount = snapshot.members.filter(m => m.state === 'working').length
+  const isFullscreen = tabInfo.sidebar.fullscreen
 
   return (
     <div className={css.root}>
@@ -201,6 +203,9 @@ export function SwarmPane({
             <h2 className={css.titleText} title={snapshot.title}>{snapshot.title}</h2>
           </div>
           <div className={css.headerActions}>
+            <Button variant="ghost" onClick={toggleFullscreen}>
+              {isFullscreen ? t('header.collapseView') : t('header.expandView')}
+            </Button>
             <span className={css.monitorControl}>
               <span>{t('header.monitor')}</span>
               <Switch

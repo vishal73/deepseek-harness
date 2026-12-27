@@ -1,9 +1,10 @@
 /** Stable tab siblings in one horizontal Grid, including viewport-positioned floats. */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { RefObject, ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { PointerEvent as ReactPointerEvent, RefObject, ReactNode } from 'react'
 import clsx from 'clsx'
 import type { DockIntents } from '../contract/adapter.ts'
-import type { LayoutState, PaneId, PaneNode, TabId, TabNavigation, TabRecord } from '../contract/types.ts'
+import type { LayoutState, PaneId, PaneNode, SplitId, TabId, TabNavigation, TabRecord } from '../contract/types.ts'
+import { MAX_DOCK_PANES } from '../engine/constraints.ts'
 import { findTabPane, floatRect, getNode, getPane } from '../engine/tree.ts'
 import type { SizePreview } from './PaneTree.tsx'
 import type { PaneCallbacks } from './render.ts'
@@ -122,11 +123,32 @@ function TabHost({ state, callbacks, intents, tab, pane, column, floats, focusRe
   )
 }
 
+interface SplitDividerProps {
+  readonly splitId: SplitId
+  readonly index: number
+  readonly onDividerPressed: PaneCallbacks['onDividerPressed']
+}
+
+function SplitDivider({ splitId, index, onDividerPressed }: SplitDividerProps): ReactNode {
+  const handlePointerDown = useCallback((event: ReactPointerEvent<HTMLDivElement>): void => {
+    onDividerPressed(splitId, index, event)
+  }, [index, onDividerPressed, splitId])
+
+  return (
+    <div
+      className={clsx(css.divider, css.tabLayoutDivider)}
+      data-dockkit-divider={`${splitId}:${index}`}
+      style={{ gridColumn: (index + 1) * 2, gridRow: 1 }}
+      onPointerDown={handlePointerDown}
+    />
+  )
+}
+
 /**
- * One or two horizontal panes; CSS resolves content sizes from track fractions.
+ * One to four horizontal panes; CSS resolves content sizes from track fractions.
  * @param props - committed layout, gesture preview and body retention policy.
  * @returns stable tab containers, including floating tabs.
- * @throws if the docked tree is not one pane or two horizontal panes.
+ * @throws if the docked tree is not one pane or up to four horizontally split panes.
  */
 export function TabLayout(props: LayoutProps): ReactNode {
   const { state, callbacks, preview } = props
@@ -143,11 +165,19 @@ export function TabLayout(props: LayoutProps): ReactNode {
     },
   }
   const root = getNode(state, state.rootId)
-  if (root.kind === 'split' && (root.axis !== 'row' || root.children.length !== 2)) {
-    throw new Error('DockLayout requires one pane or two horizontally split panes')
+  if (root.kind === 'split' && (
+    root.axis !== 'row'
+    || root.children.length < 2
+    || root.children.length > MAX_DOCK_PANES
+    || root.children.some(id => getNode(state, id).kind !== 'pane')
+  )) {
+    throw /* plain-error: dockkit horizontal layout invariant */ new Error('DockLayout requires one pane or up to four horizontally split panes')
   }
   const panes = root.kind === 'pane' ? [root] : root.children.map(id => getPane(state, id))
-  const sizes = root.kind === 'split' ? preview?.splitId === root.id ? preview.sizes : root.sizes : [1]
+  let sizes: readonly number[] = [1]
+  if (root.kind === 'split') {
+    sizes = preview?.splitId === root.id ? preview.sizes : root.sizes
+  }
   const floats = useFloatGestures(state, props.intents)
   const columns = sizes.map(size => `minmax(0, ${size}fr)`).join(' 0px ')
   return (
@@ -164,9 +194,14 @@ export function TabLayout(props: LayoutProps): ReactNode {
           <TabPanel state={state} pane={pane} callbacks={callbacks} />
         </div>
       ))}
-      {root.kind === 'split' && <div className={clsx(css.divider, css.tabLayoutDivider)}
-        data-dockkit-divider={`${root.id}:0`} style={{ gridColumn: 2, gridRow: 1 }}
-        onPointerDown={(event) => { callbacks.onDividerPressed(root.id, 0, event) }} />}
+      {root.kind === 'split' && root.children.slice(0, -1).map((childId, index) => (
+        <SplitDivider
+          key={childId}
+          splitId={root.id}
+          index={index}
+          onDividerPressed={callbacks.onDividerPressed}
+        />
+      ))}
     </div>
   )
 }

@@ -587,12 +587,46 @@ describe('SidebarRightController — layout operations', () => {
     publish()
     const [float] = layout().floats
     expect(controller.split(float)).toBeUndefined()
-    // The budget: split to two panes, then no more.
+    // The budget: split to two panes, then no more in push mode.
     while (dockPaneIds(layout()).length < 2) {
       expect(controller.split(dockPaneIds(layout()).at(-1))).toBeDefined()
       publish()
     }
     expect(controller.split()).toBeUndefined()
+  })
+
+  it('allows up to four balanced panes in fullscreen mode via split and preferNewPane', () => {
+    const { controller, instance, publish, layout, expand } = harness()
+    instance.actions.open(SESSION)
+    expand()
+    publish()
+    controller.enterFullscreen()
+    publish()
+    expect(layout().mode).toBe('fullscreen')
+
+    controller.openResource('dsh-resource://file/session/s-test/w1.txt', { preferNewPane: true })
+    publish()
+    expect(dockPaneIds(layout())).toHaveLength(2)
+
+    controller.openResource('dsh-resource://file/session/s-test/w2.txt', { preferNewPane: true })
+    publish()
+    expect(dockPaneIds(layout())).toHaveLength(3)
+
+    controller.openResource('dsh-resource://file/session/s-test/w3.txt', { preferNewPane: true })
+    publish()
+    expect(dockPaneIds(layout())).toHaveLength(4)
+
+    const root = layout().nodes[layout().rootId]
+    expect(root?.kind).toBe('split')
+    if (root?.kind === 'split') {
+      expect(root.sizes).toEqual([0.25, 0.25, 0.25, 0.25])
+    }
+
+    // Fifth pane hits the fullscreen four-pane budget.
+    expect(controller.split()).toBeUndefined()
+    controller.openResource('dsh-resource://file/session/s-test/w4.txt', { preferNewPane: true })
+    publish()
+    expect(dockPaneIds(layout())).toHaveLength(4)
   })
 
   it('floats a docked tab, and leaves a floating or missing tab alone', () => {

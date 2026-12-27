@@ -19,7 +19,9 @@ export function registerSidebarShortcuts(shortcuts: Pick<Shortcuts, 'register' |
   const reason = (kind: 'split' | 'fullscreen', target: SidebarRightTarget): string | null => {
     if (kind === 'split') {
       const block = sidebar.splitBlock(target)
-      return block === undefined ? null : t(`command.${block}`)
+      if (block === undefined) return null
+      if (block === 'budget' && sidebar.isFullscreen()) return t('command.budgetFullscreen')
+      return t(`command.${block}`)
     }
     if (target.host === 'float') return t('command.float')
     return null

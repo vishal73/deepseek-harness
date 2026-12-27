@@ -294,17 +294,36 @@ it('renders an empty pane and rejects unsupported docked trees', () => {
   if (root.kind !== 'split') throw new Error('expected a split')
   vi.spyOn(console, 'error').mockImplementation(() => {})
   const suppress = (event: ErrorEvent): void => {
-    if (event.error instanceof Error && event.error.message === 'DockLayout requires one pane or two horizontally split panes') {
+    if (event.error instanceof Error && event.error.message === 'DockLayout requires one pane or up to four horizontally split panes') {
       event.preventDefault()
     }
   }
   window.addEventListener('error', suppress)
   try {
     expect(() =>{  h.redraw({ state: { ...state, nodes: { ...state.nodes, [root.id]: { ...root, axis: 'column' } } } }) })
-      .toThrow('two horizontally split panes')
+      .toThrow('up to four horizontally split panes')
   } finally {
     window.removeEventListener('error', suppress)
   }
+})
+
+it('renders up to four horizontal panes with three draggable dividers in stable columns', () => {
+  const controller = seededController()
+  const h = mounted(controller)
+  controller.openContent({ kind: 'file', contentId: 'file:a', title: 'A' })
+  controller.splitPane()
+  controller.splitPane()
+  controller.splitPane()
+  h.redraw()
+  const panes = [...document.querySelectorAll('[data-dockkit-pane]')]
+  const dividers = [...document.querySelectorAll('[data-dockkit-divider]')]
+  expect(panes).toHaveLength(4)
+  expect(dividers).toHaveLength(3)
+  expect(dividers.map(el => (el as HTMLElement).style.gridColumn)).toEqual(['2', '4', '6'])
+  const middleDivider = dividers[1]
+  expect(middleDivider).toBeDefined()
+  if (middleDivider !== undefined) fireEvent.pointerDown(middleDivider)
+  expect(h.callbacks.onDividerPressed).toHaveBeenCalledWith(controller.getSnapshot().state.rootId, 1, expect.anything())
 })
 
 it('keeps the newer drag shield when an older follower detaches', () => {

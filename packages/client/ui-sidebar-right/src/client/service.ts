@@ -17,7 +17,7 @@ import type { SidebarRightDestination } from './contract/slots.ts'
 import { readSidebarLayout } from './persistence.ts'
 import type { SidebarSessionViews } from './session-views.ts'
 import type { SidebarRightTabClaim, SidebarRightTabRegistry } from './tab-registry.ts'
-import { canCloseTab, findHostContentTab, type SidebarRightState, type SurfaceState } from './stores.ts'
+import { canCloseTab, findHostContentTab, maxDockPanes, type SidebarRightState, type SurfaceState } from './stores.ts'
 import type { createSidebarRightStore } from './stores.ts'
 import { TabDomain, type PinResource } from './tab-domain.ts'
 import { SidebarTabInventory } from './tab-inventory.ts'
@@ -627,6 +627,10 @@ export class SidebarRightController implements ISidebarRight {
     const target = targetPane === undefined ? undefined : layout?.nodes[targetPane]
     const openMode = replaced === undefined ? placement.openMode ?? 'foreground' : 'foreground'
     const background = openMode !== 'foreground'
+    const canSplitTarget = layout !== undefined && target?.kind === 'pane' && (
+      this.canSplitPane(sessionId, target.id)
+      || (layout.mode === 'fullscreen' && dockPaneIds(layout).some(id => this.canSplitPane(sessionId, id)))
+    )
     const preferNewPane = placement.preferNewPane === true
       && !background
       && replaced === undefined
@@ -635,9 +639,9 @@ export class SidebarRightController implements ISidebarRight {
       && target.host === 'dock'
       && target.tabs.length > 0
       && canSplit(layout)
-      && dockPaneIds(layout).length < 2
+      && dockPaneIds(layout).length < maxDockPanes(layout)
       && this.mounted.getSnapshot() === sessionId
-      && this.canSplitPane(sessionId, target.id)
+      && canSplitTarget
     let opened: TabId | undefined
     const commit = (): void => { actions.openContent(sessionId, {
       kind: claim.kind,
@@ -901,7 +905,7 @@ export class SidebarRightController implements ISidebarRight {
     if (target.host === 'float') return 'float'
     if (!layout.expanded) return 'collapsed'
     if (getPane(layout, target.paneId).tabs.length === 0) return 'empty'
-    if (!canSplit(layout) || dockPaneIds(layout).length >= 2) return 'budget'
+    if (!canSplit(layout) || dockPaneIds(layout).length >= maxDockPanes(layout)) return 'budget'
     if (!this.canSplitPane(target.sessionId, target.paneId)) return 'width'
     return undefined
   }
@@ -928,7 +932,7 @@ export class SidebarRightController implements ISidebarRight {
     const target = paneId ?? activeDockPaneId(layout)
     const node = layout.nodes[target]
     if (node === undefined || node.kind !== 'pane' || node.host !== 'dock') return undefined
-    if (!canSplit(layout) || dockPaneIds(layout).length >= 2 || !this.canSplitPane(sessionId, target)) return undefined
+    if (!canSplit(layout) || dockPaneIds(layout).length >= maxDockPanes(layout) || !this.canSplitPane(sessionId, target)) return undefined
     let created: PaneId | undefined
     this.host.openWithFocus(sessionId, () => {
       actions.splitPane(sessionId, target, (id) => { created = id })

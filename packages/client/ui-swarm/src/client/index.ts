@@ -171,6 +171,10 @@ export function apply(ctx: ClientContext): void {
           preferNewPane: true,
         })
       },
+      toggleFullscreen: () => {
+        if (ctx.sidebarRight.isFullscreen()) ctx.sidebarRight.exitFullscreen()
+        else ctx.sidebarRight.enterFullscreen()
+      },
     })
 
     const entryInject = (sessionId: SessionId): SwarmEntryInjected => ({

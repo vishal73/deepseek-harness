@@ -11,11 +11,32 @@ import type {
 } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import {
   activeDockPaneId, createInitialState, dockPaneIds, EMPTY_HISTORY, findContentTab, findPaneContentTab, findTabPane, getPane,
-  planDropTab, planDuplicateTab, planFloatTab, planOpenContent, planPlaceTab, planResizeSplit, planSetExpanded,
+  MAX_DOCK_PANES, planDropTab, planDuplicateTab, planFloatTab, planOpenContent, planPlaceTab, planResizeSplit, planSetExpanded,
   planSetMode, planSettle, planSplitPane, planUnfloatPane, record, replay, stepBack, stepForward,
 } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import { GUIDE_KIND, pageAddress, type SidebarRightSeed } from './contract/seed.ts'
 import type { SidebarRightDestination } from './contract/slots.ts'
+
+const PUSH_MAX_DOCK_PANES = 2
+
+/**
+ * Maximum docked panes permitted in the current presentation mode: two when docked
+ * beside the conversation (`push`), and up to four in expanded (`fullscreen`) mode.
+ * @param state - current sidebar layout state.
+ * @returns maximum docked panes allowed for new splits.
+ */
+export function maxDockPanes(state: LayoutState): number {
+  return state.mode === 'fullscreen' ? MAX_DOCK_PANES : PUSH_MAX_DOCK_PANES
+}
+
+function withBalancedRow(state: LayoutState, ops: readonly LayoutOp[]): readonly LayoutOp[] {
+  if (state.mode !== 'fullscreen' || !ops.some(op => op.type === 'split')) return ops
+  const after = replay(state, ops)
+  const root = after.nodes[after.rootId]
+  if (root === undefined || root.kind !== 'split' || root.axis !== 'row' || root.children.length <= 2) return ops
+  const count = root.children.length
+  return [...ops, { type: 'resize', splitId: root.id, sizes: Array.from({ length: count }, () => 1 / count) }]
+}
 
 /** One session's docking surface: the layout, its sequence, and the id counter. */
 export interface SurfaceState {
@@ -346,10 +367,11 @@ export function createSidebarRightStore(
       // actions return nothing; it is not called when nothing was split.
       splitPane: (d, sessionId: string, paneId?: PaneId, settled?: (paneId: PaneId) => void) => {
         d.bySession = seat(d, sessionId, (s) => {
-          const next = advance(s, (state, mint, makeTab) => dockPaneIds(state).length >= 2
-            || getPane(state, paneId ?? activeDockPaneId(state)).tabs.length === 0
-            ? []
-            : planSplitPane(state, mint, paneId, makeTab), seed)
+          const next = advance(s, (state, mint, makeTab) => {
+            if (dockPaneIds(state).length >= maxDockPanes(state)) return []
+            if (getPane(state, paneId ?? activeDockPaneId(state)).tabs.length === 0) return []
+            return withBalancedRow(state, planSplitPane(state, mint, paneId, makeTab))
+          }, seed)
           if (settled !== undefined && next !== s) {
             const before = new Set(dockPaneIds(s.layout))
             for (const id of dockPaneIds(next.layout)) {
@@ -411,11 +433,16 @@ export function createSidebarRightStore(
             ? []
             : [...planSetExpanded(state, true)]
           let openedInNewPane: TabId | undefined
-          const split = !background && intent.preferNewPane === true && replace === undefined && revealed === undefined
-            ? planSplitPane(state, mint, paneId, (id) => {
+          const canPreferNewPane = !background
+            && intent.preferNewPane === true
+            && replace === undefined
+            && revealed === undefined
+            && dockPaneIds(state).length < maxDockPanes(state)
+          const split = canPreferNewPane
+            ? withBalancedRow(state, planSplitPane(state, mint, paneId, (id) => {
               openedInNewPane = id
               return { id, kind, contentId, title }
-            })
+            }))
             : []
           let planned: { readonly ops: readonly LayoutOp[]; readonly tabId: TabId }
           if (revealed !== undefined) {
@@ -487,8 +514,8 @@ export function createSidebarRightStore(
       dropTab: (d, sessionId: string, tabId: TabId, paneId: PaneId, zone: DockZone) => {
         d.bySession = seat(d, sessionId, s => advance(s, (state, mint, makeTab) => {
           if (zone === 'top' || zone === 'bottom') return []
-          if (zone !== 'center' && dockPaneIds(state).length >= 2) return []
-          const plan = (): readonly LayoutOp[] => planDropTab(state, mint, tabId, paneId, zone, makeTab)
+          if (zone !== 'center' && dockPaneIds(state).length >= maxDockPanes(state)) return []
+          const plan = (): readonly LayoutOp[] => withBalancedRow(state, planDropTab(state, mint, tabId, paneId, zone, makeTab))
           return zone === 'center' ? arriving(state, tabId, paneId, plan) : plan()
         }, seed))
       },

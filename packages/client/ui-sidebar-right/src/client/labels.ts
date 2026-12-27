@@ -17,15 +17,21 @@ import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
  * @param t - namespace-bound translate.
  * @param split - effective split binding, when available.
  * @param close - effective page-close binding, when available.
+ * @param fullscreen - whether the surface is currently in fullscreen mode (4-pane budget).
  * @returns every string the kit renders.
  */
-export function dockLabels(t: TranslateNS<'sidebarRight'>, split?: ShortcutCatalogEntry, close?: ShortcutCatalogEntry): DockLabels {
+export function dockLabels(
+  t: TranslateNS<'sidebarRight'>,
+  split?: ShortcutCatalogEntry,
+  close?: ShortcutCatalogEntry,
+  fullscreen = false,
+): DockLabels {
   return {
     emptyPane: t('dock.emptyPane'),
     splitPane: t('dock.splitPane'),
     splitPaneShortcut: split?.aria,
     splitPaneKeys: split?.keys,
-    splitPaneDisabled: t('dock.splitPaneDisabled'),
+    splitPaneDisabled: fullscreen ? t('dock.splitPaneDisabledFullscreen') : t('dock.splitPaneDisabled'),
     splitPaneNarrow: t('dock.splitPaneNarrow'),
     closeTab: t('dock.closeTab'),
     closeTabShortcut: close?.aria,

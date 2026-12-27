@@ -13,6 +13,7 @@
   "references": [
     { "path": "../../llm/auxiliary-model" },
     { "path": "../../team/agent-team" },
+    { "path": "../../team/swarm" },
     { "path": "../../client/product-analytics/tsconfig.client.json" },
     {
       "path": "../../../vendor/cordis"

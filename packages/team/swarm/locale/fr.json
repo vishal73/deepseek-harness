@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Orchestration en essaim",
+    "description": "Coordonne plusieurs agents via un tableau partagé, des canaux et des espaces de travail isolés."
+  }
+}

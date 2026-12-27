@@ -247,6 +247,18 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'agentPresets/read': 'owner-only', // owner agent presets
   'agentPresets/select': 'owner-only', // owner agent presets
   'agentTeams/setEnabled': 'owner-only', // owner Team mode
+  'swarm/activateSession': 'owner-only', // owner Swarm mode
+  'swarm/archiveChannelRemote': 'owner-only', // owner Swarm mode
+  'swarm/createChannelRemote': 'owner-only', // owner Swarm mode
+  'swarm/follow': 'owner-only', // owner Swarm mode
+  'swarm/getScreenshot': 'owner-only', // owner Swarm mode
+  'swarm/getSnapshot': 'owner-only', // owner Swarm mode
+  'swarm/killWorkerRemote': 'owner-only', // owner Swarm mode
+  'swarm/listModelsRemote': 'owner-only', // owner Swarm mode
+  'swarm/postUserMessage': 'owner-only', // owner Swarm mode
+  'swarm/setTitleRemote': 'owner-only', // owner Swarm mode
+  'swarm/switchModelRemote': 'owner-only', // owner Swarm mode
+  'swarm/toggleAutoMonitor': 'owner-only', // owner Swarm mode
   'schedule/catalog': 'owner-only', // owner schedules
   'schedule/create': 'owner-only', // owner schedules
   'schedule/deliveryLimits': 'owner-only', // owner schedules

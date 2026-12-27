@@ -507,6 +507,9 @@
     - id: ui-agent-team
       name: '@deepseek-ai/dsh-client-ui-agent-team'
 
+    - id: ui-swarm
+      name: '@deepseek-ai/dsh-client-ui-swarm'
+
     - id: ui-subagent
       name: '@deepseek-ai/dsh-client-ui-subagent'
 

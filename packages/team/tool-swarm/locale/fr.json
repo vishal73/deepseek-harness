@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Outils d'essaim",
+    "description": "Expose la gestion d'essaim, le tableau de messages, les attentes et la commande /swarm."
+  }
+}

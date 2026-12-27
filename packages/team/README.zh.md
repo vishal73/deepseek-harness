@@ -26,6 +26,8 @@ Team 包让同一子代理树中的智能体共享任务归属和依赖。服务
 |---|---|---|
 | [`agent-team/`](agent-team/README.zh.md) | 子代理树的共享任务板及持久化 Team 模式 | `ctx.agentTeams` |
 | [`tool-agent-team/`](tool-agent-team/README.zh.md) | Team 模式开启时提供共享任务工具 | 注册到 `ctx.tools` |
+| [`swarm/`](swarm/README.zh.md) | 基于共享消息板的群智协作编排、频道、worktree、停滞监控与实时流 | `ctx.swarm` |
+| [`tool-swarm/`](tool-swarm/README.zh.md) | 群智工具（`swarm`、`post_message`、`read_board`、`swarm_wait`）、`/swarm` 命令与内置技能 | 注册到 `ctx.tools` |
 
 <a id="related-documentation"></a>
 ## 相关文档

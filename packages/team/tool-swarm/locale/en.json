@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Swarm tools",
+    "description": "Expose swarm management, message board, wait tools, and the /swarm command."
+  }
+}

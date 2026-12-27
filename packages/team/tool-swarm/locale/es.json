@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Herramientas de enjambre",
+    "description": "Expone la gestión del enjambre, el tablón de mensajes, las esperas y el comando /swarm."
+  }
+}

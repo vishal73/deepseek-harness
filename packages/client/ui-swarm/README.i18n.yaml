@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-swarm/README.md
+/:
+  en: 90b8468fc9dc2e34
+  zh: 8ddd17daadac3a03
+/deepseek-ai-dsh-client-ui-swarm:
+  en: c0f6efcf1f13aa8e
+  zh: 3d49e63f02be38a3
+/deepseek-ai-dsh-client-ui-swarm/summary:
+  en: 88caacc4d096ee39
+  zh: f0f3ce0082981b27
+/deepseek-ai-dsh-client-ui-swarm/configuration:
+  en: 73f05062317114f2
+  zh: 9ebd7143ab2f295e
+/deepseek-ai-dsh-client-ui-swarm/model-experience:
+  en: fa14d970d1f4c29f
+  zh: 0fe8c113bf579117
+/deepseek-ai-dsh-client-ui-swarm/known-limitations-and-deferred-work:
+  en: 72ad9190fdecbf31
+  zh: cb38dd100b30145d

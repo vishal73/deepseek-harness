@@ -26,6 +26,8 @@ The Team packages let agents in a subagent tree share task ownership and depende
 |---|---|---|
 | [`agent-team/`](agent-team/README.md) | Shared task board and saved Team mode for a subagent tree | `ctx.agentTeams` |
 | [`tool-agent-team/`](tool-agent-team/README.md) | Exposes shared task tools while Team mode is enabled | registers on `ctx.tools` |
+| [`swarm/`](swarm/README.md) | Shared-message-board Swarm orchestration, channels, worktrees, stall watchdog, and live UI stream | `ctx.swarm` |
+| [`tool-swarm/`](tool-swarm/README.md) | Swarm tools (`swarm`, `post_message`, `read_board`, `swarm_wait`), `/swarm` command, prompts, and skills | registers on `ctx.tools` |
 
 <a id="related-documentation"></a>
 ## Related documentation

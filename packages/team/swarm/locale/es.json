@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Orquestación de enjambre",
+    "description": "Coordina varios agentes mediante un tablón compartido, canales y espacios de trabajo aislados."
+  }
+}

@@ -413,6 +413,12 @@
     - id: tool-agent-team
       name: '@deepseek-ai/dsh-tool-agent-team'
 
+    - id: swarm
+      name: '@deepseek-ai/dsh-swarm'
+
+    - id: tool-swarm
+      name: '@deepseek-ai/dsh-tool-swarm'
+
     - id: subagent-spawn-in-process
       name: '@deepseek-ai/dsh-subagent-spawn-in-process'
       config:

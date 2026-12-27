@@ -1,0 +1,139 @@
+.tabTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tabTitleText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dockBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: var(--dsw-radius-md);
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-card-fill);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dockLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.dockText {
+  color: var(--dsw-alias-label-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headerBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .headerBtn:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-primary);
+  }
+}
+
+.headerCount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+
+.commandRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.commandMain {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.commandTitle {
+  font-weight: 500;
+}
+
+.commandSep {
+  width: 1px;
+  height: 12px;
+  margin: 0 6px;
+  background: var(--dsw-alias-border-l2);
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.commandSummary {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.commandSummaryError {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.commandBody {
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--dsw-radius-sm);
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-layer-1);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.toolRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.toolDisclosure {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.toolJson {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--dsw-radius-sm);
+  border: 0.5px solid var(--dsw-alias-border-l1);
+  background: var(--dsw-alias-bg-layer-1);
+  font-size: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 220px;
+  overflow-y: auto;
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Swarm orchestration",
+    "description": "Coordinate multiple agents over a shared message board, channels, and isolated workspaces."
+  }
+}

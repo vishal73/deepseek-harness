@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Schwarm-Orchestrierung",
+    "description": "Koordiniert mehrere Agenten über ein gemeinsames Board, Kanäle und isolierte Arbeitsbereiche."
+  }
+}
